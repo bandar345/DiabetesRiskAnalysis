@@ -132,6 +132,19 @@ def build_models():
     }
 
 
+def _predict_proba_for_labels(model, X, labels):
+    """Return class probabilities aligned to `labels`, or None if unsupported."""
+    if not hasattr(model, "predict_proba"):
+        return None
+    proba = model.predict_proba(X)
+    classes = list(model.classes_)
+    aligned = np.zeros((len(X), len(labels)), dtype=float)
+    for idx, label in enumerate(labels):
+        if label in classes:
+            aligned[:, idx] = proba[:, classes.index(label)]
+    return aligned
+
+
 def run():
     table, missing_target_rows = load_rows()
     train = table.loc[table["split"] == "train"]
@@ -143,13 +156,14 @@ def run():
         pred = model.predict(val[FEATURES])
         if len(pred) != len(val) or not pd.Series(pred).isin(LABELS).all():
             raise ValueError(f"{name}: invalid or incomplete validation predictions")
+        proba = _predict_proba_for_labels(model, val[FEATURES], LABELS)
         fitted[name] = model
         predictions[name] = pd.DataFrame({
             ROW_ID: val[ROW_ID], "target": val["target"], "pred": pred,
         })
         rows.append({
             "model": name,
-            **score(val["target"], pred, LABELS),
+            **score(val["target"], pred, LABELS, y_proba=proba),
             "train_rows": len(train),
             "validation_rows": len(val),
             "excluded_rows": missing_target_rows,
@@ -178,7 +192,10 @@ def write_comparison(metrics):
     ranked = metrics.sort_values("macro_f1", ascending=False, kind="mergesort")
     best = ranked.iloc[0]
     ref = metrics.loc[metrics["model"] == "majority_class", "macro_f1"].iloc[0]
-    columns = ["model", "macro_f1", *(f"recall_{label}" for label in LABELS), "accuracy"]
+    columns = ["model", "macro_f1"]
+    if "roc_auc_ovr" in metrics.columns:
+        columns.append("roc_auc_ovr")
+    columns += [*(f"recall_{label}" for label in LABELS), "accuracy"]
     lines = [
         "# Model comparison", "",
         "All candidates use the same frozen training and validation IDs. "
