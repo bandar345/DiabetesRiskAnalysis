@@ -463,8 +463,10 @@ with result_col:
         )
         if submitted:
             # On phones the result sits below the form, so bring it into view after Estimate.
+            # The counter makes each script unique; Streamlit skips a component whose HTML is unchanged.
+            st.session_state["estimates"] = st.session_state.get("estimates", 0) + 1
             components.html(
-                "<script>const p = window.parent;"
+                f"<!-- {st.session_state['estimates']} --><script>const p = window.parent;"
                 "if (p.innerWidth < 768) { const r = p.document.getElementById('result');"
                 "if (r) r.scrollIntoView({behavior: 'smooth', block: 'start'}); }</script>",
                 height=0,
