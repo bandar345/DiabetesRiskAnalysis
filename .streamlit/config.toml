@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#4F29B7"
+backgroundColor = "#FAFAF9"
+secondaryBackgroundColor = "#F0F0EE"
+textColor = "#1C1C1A"
+font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+codeFont = "Geist Mono:https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
+baseRadius = "8px"
+borderColor = "#E2E2DF"
+showWidgetBorder = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
